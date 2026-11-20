@@ -142,7 +142,7 @@ function Empresa() {
           <>
             <div className="space-y-1.5">
               <Label>O que a empresa faz</Label>
-              <Select value={activity} onValueChange={(v) => setActivity(v as MeiActivity)}>
+              <Select value={activity} onValueChange={(v) => v && setActivity(v as MeiActivity)}>
                 <SelectTrigger className="h-11 rounded-xl">
                   <SelectValue />
                 </SelectTrigger>
@@ -174,7 +174,7 @@ function Empresa() {
         ) : (
           <div className="space-y-1.5">
             <Label>Anexo do Simples</Label>
-            <Select value={annex} onValueChange={(v) => setAnnex(v as SimplesAnnex)}>
+            <Select value={annex} onValueChange={(v) => v && setAnnex(v as SimplesAnnex)}>
               <SelectTrigger className="h-11 rounded-xl">
                 <SelectValue />
               </SelectTrigger>

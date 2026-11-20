@@ -19,7 +19,7 @@ export function MonthSwitcher({
       >
         <ChevronLeft className="size-4" />
       </button>
-      <span className="min-w-36 px-1 text-center text-sm font-semibold capitalize">
+      <span className="min-w-36 px-1 text-center text-sm font-semibold first-letter:uppercase">
         {monthLabel(value)}
       </span>
       <button

@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Tax rules (MEI DAS, Simples Nacional brackets, MEI annual limit) live only in `src/lib/tax.ts` as pure functions covered by `src/lib/tax.test.ts`; pages must call them, never re-implement the math, so one change fixes every screen.
+- Signed-in data is read/written from the browser Supabase client under RLS (`src/lib/finance.ts` query options); all signed-in pages live under `src/routes/_authenticated/` (client-only gate) so no server function is needed for per-user CRUD.
+- Month navigation uses the `?mes=AAAA-MM` search param (`monthSearch` in `src/lib/format.ts`) so every page is linkable to a specific month.
+- Radix `Select` can emit an empty value when its options change; guard `onValueChange` against `""`.
