@@ -3,4 +3,5 @@
 - [x] Checkout + unlock access after purchase
 - [x] Legal pages
 - [x] Audit gaps + test guide
+- [ ] Free-text AI transaction classification and cash-impact explanation
 - [ ] Refunds removing access automatically (needs refund event subscription)
