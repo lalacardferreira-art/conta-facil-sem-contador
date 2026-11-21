@@ -1,6 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { CheckCircle2, Lock } from "lucide-react";
+import { BuyButton } from "@/components/BuyButton";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
+import { accessQuery, PRICE_LABEL } from "@/lib/access";
 import {
   ArrowLeftRight,
   Building2,
@@ -11,6 +16,7 @@ import {
   Plus,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Logo, LogoMark } from "@/components/Logo";
 import { TransactionDialog } from "@/components/TransactionDialog";
 import { TxDialogContext, type TxDialogApi } from "@/components/tx-dialog-context";
@@ -40,7 +46,44 @@ const NAV = [
   { to: "/empresa", label: "Empresa", icon: Building2 },
 ] as const;
 
+function Paywall({ userId, email }: { userId: string; email?: string | undefined }) {
+  return (
+    <div className="mx-auto max-w-md py-10 text-center">
+      <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground">
+        <Lock className="size-6" />
+      </span>
+      <h1 className="mt-5 font-display text-3xl font-extrabold">Seu teste grátis acabou</h1>
+      <p className="mt-3 text-muted-foreground">
+        Pague {PRICE_LABEL} uma única vez e use o Calcula Pronto para sempre. Seus lançamentos
+        continuam guardados.
+      </p>
+      <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-sm">
+        {["Entradas, saídas e lucro do mês", "Relatórios e planilha", "Imposto do MEI e do Simples", "Sem mensalidade"].map((t) => (
+          <li key={t} className="flex items-center gap-2">
+            <CheckCircle2 className="size-4 text-income" /> {t}
+          </li>
+        ))}
+      </ul>
+      <BuyButton userId={userId} email={email} size="xl" className="mt-8 w-full" />
+      <p className="mt-4 text-xs text-muted-foreground">
+        Garantia de 30 dias. <Link to="/reembolso" className="underline">Política de reembolso</Link>
+      </p>
+    </div>
+  );
+}
+
 function AppShell() {
+  const { user } = Route.useRouteContext();
+  const access = useQuery({
+    ...accessQuery(user.id),
+    refetchInterval: (q) =>
+      typeof window !== "undefined" && window.location.search.includes("compra=ok") && q.state.data?.kind !== "paid" ? 3000 : false,
+  });
+  useEffect(() => {
+    if (access.data?.kind === "paid" && window.location.search.includes("compra=ok")) {
+      toast.success("Pagamento confirmado! Acesso liberado para sempre.");
+    }
+  }, [access.data?.kind]);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -67,6 +110,7 @@ function AppShell() {
 
   return (
     <TxDialogContext.Provider value={api}>
+      <PaymentTestModeBanner />
       <div className="min-h-dvh lg:flex">
         {/* Desktop sidebar */}
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-sidebar px-4 py-6 lg:flex">
@@ -109,8 +153,18 @@ function AppShell() {
             </Button>
           </header>
 
+          {access.data?.kind === "trial" && (
+            <div className="flex flex-wrap items-center justify-center gap-3 border-b bg-accent px-4 py-2 text-sm">
+              <span>
+                Teste grátis: falta{access.data.daysLeft > 1 ? "m" : ""} <b>{access.data.daysLeft} dia{access.data.daysLeft > 1 ? "s" : ""}</b>
+              </span>
+              <BuyButton userId={user.id} email={user.email} size="sm">
+                Garantir acesso vitalício · {PRICE_LABEL}
+              </BuyButton>
+            </div>
+          )}
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
-            <Outlet />
+            {access.data?.kind === "locked" ? <Paywall userId={user.id} email={user.email} /> : <Outlet />}
           </main>
         </div>
       </div>

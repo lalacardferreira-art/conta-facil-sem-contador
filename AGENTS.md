@@ -35,3 +35,4 @@ use the editor.
 - Signed-in data is read/written from the browser Supabase client under RLS (`src/lib/finance.ts` query options); all signed-in pages live under `src/routes/_authenticated/` (client-only gate) so no server function is needed for per-user CRUD.
 - Month navigation uses the `?mes=AAAA-MM` search param (`monthSearch` in `src/lib/format.ts`) so every page is linkable to a specific month.
 - Radix `Select` can emit an empty value when its options change; guard `onValueChange` against `""`.
+- Paid access (7-day trial, one-time lifetime purchase) is decided only by `src/lib/access.ts` (client UX) and the `has_app_access` SQL function (RLS on transaction writes); purchases are written only by the signed webhook at `src/routes/api/public/payments/webhook.ts`, so no client can grant itself access.

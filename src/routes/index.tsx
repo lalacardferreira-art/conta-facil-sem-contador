@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Landmark, LineChart, NotebookPen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
+import { LegalFooter } from "@/components/LegalPage";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -73,7 +74,7 @@ function Landing() {
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
               Anote o que entra e o que sai. O Calcula Pronto mostra seu lucro e quanto vai pagar
-              de imposto no mês.
+              de imposto no mês. Teste 7 dias grátis, depois R$ 29,90 uma única vez.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="xl">
@@ -151,9 +152,7 @@ function Landing() {
         </section>
       </main>
 
-      <footer className="border-t bg-background/70 py-6 text-center text-xs text-muted-foreground">
-        Calcula Pronto · Os valores de imposto são estimativas para planejamento.
-      </footer>
+      <LegalFooter />
     </div>
   );
 }
