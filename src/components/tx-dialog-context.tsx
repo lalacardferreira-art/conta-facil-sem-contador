@@ -1,9 +1,11 @@
 import { createContext, useContext } from "react";
 import type { Transaction, TxType } from "@/lib/finance";
+import type { TransactionSuggestion } from "@/lib/smart-entry";
 
 export interface TxDialogApi {
-  openNew: (type?: TxType) => void;
+  openNew: (type?: TxType, suggestion?: TransactionSuggestion | null) => void;
   openEdit: (tx: Transaction) => void;
+  openSmart: () => void;
 }
 
 export const TxDialogContext = createContext<TxDialogApi | null>(null);

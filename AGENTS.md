@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,6 +28,7 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project rules
@@ -36,3 +38,4 @@ use the editor.
 - Month navigation uses the `?mes=AAAA-MM` search param (`monthSearch` in `src/lib/format.ts`) so every page is linkable to a specific month.
 - Radix `Select` can emit an empty value when its options change; guard `onValueChange` against `""`.
 - Paid access (7-day trial, one-time lifetime purchase) is decided only by `src/lib/access.ts` (client UX) and the `has_app_access` SQL function (RLS on transaction writes); purchases are written only by the signed webhook at `src/routes/api/public/payments/webhook.ts`, so no client can grant itself access.
+- AI transaction classification runs in an authenticated server function through `@lovable.dev/ai-gateway` and returns a validated draft; only the existing user-reviewed browser transaction flow may save it, so credentials stay server-side and AI cannot write financial data directly.

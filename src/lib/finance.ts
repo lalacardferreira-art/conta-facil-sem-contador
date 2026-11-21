@@ -3,27 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import type { MeiActivity, Regime, SimplesAnnex, TaxProfile } from "./tax";
 import { shiftMonth } from "./format";
+import { categoriesFor } from "./smart-entry";
+
+export { categoriesFor, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "./smart-entry";
 
 export type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type TxType = "receita" | "despesa";
-
-export const INCOME_CATEGORIES = ["Vendas", "Serviços", "Outras receitas"] as const;
-export const EXPENSE_CATEGORIES = [
-  "Mercadorias e fornecedores",
-  "Aluguel",
-  "Salários e pró-labore",
-  "Impostos e taxas",
-  "Contas (luz, água, internet)",
-  "Marketing",
-  "Transporte",
-  "Material e equipamentos",
-  "Tarifas bancárias",
-  "Outros",
-] as const;
-
-export const categoriesFor = (type: TxType): readonly string[] =>
-  type === "receita" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
 const PAGE = 1000;
 

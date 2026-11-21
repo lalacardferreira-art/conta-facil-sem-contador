@@ -1,6 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Landmark, PiggyBank } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Landmark,
+  PiggyBank,
+  Sparkles,
+} from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { MonthSwitcher } from "@/components/MonthSwitcher";
 import { TxRow } from "@/components/TxRow";
@@ -54,7 +61,7 @@ function Painel() {
   const { mes } = Route.useSearch();
   const k = mes ?? currentMonthKey();
   const navigate = useNavigate({ from: Route.fullPath });
-  const { openNew, openEdit } = useTxDialog();
+  const { openNew, openEdit, openSmart } = useTxDialog();
   const { from, to } = rangeFor(k);
   const { data: txs } = useSuspenseQuery(transactionsQuery(from, to));
   const { data: profile } = useSuspenseQuery(profileQuery());
@@ -84,6 +91,24 @@ function Painel() {
         </div>
         <MonthSwitcher value={k} onChange={(v) => navigate({ search: { mes: v } })} />
       </div>
+
+      <section className="flex flex-col gap-4 rounded-3xl border bg-accent/55 p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+            <Sparkles className="size-5" />
+          </span>
+          <div>
+            <h2 className="font-display text-lg font-bold">Conte o que aconteceu</h2>
+            <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">
+              Escreva em suas palavras. A IA identifica a entrada ou saída e explica o impacto no
+              caixa.
+            </p>
+          </div>
+        </div>
+        <Button variant="ink" size="lg" className="shrink-0" onClick={openSmart}>
+          <Sparkles /> Descrever com IA
+        </Button>
+      </section>
 
       {/* Hero */}
       <section className="animate-rise relative overflow-hidden rounded-3xl bg-ink-gradient p-6 text-ink-foreground shadow-lift sm:p-8">
@@ -187,8 +212,18 @@ function Painel() {
                   fontSize: 12,
                 }}
               />
-              <Bar dataKey="entradas" name="Entradas" fill="var(--color-income)" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="saidas" name="Saídas" fill="var(--color-expense)" radius={[6, 6, 0, 0]} />
+              <Bar
+                dataKey="entradas"
+                name="Entradas"
+                fill="var(--color-income)"
+                radius={[6, 6, 0, 0]}
+              />
+              <Bar
+                dataKey="saidas"
+                name="Saídas"
+                fill="var(--color-expense)"
+                radius={[6, 6, 0, 0]}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>

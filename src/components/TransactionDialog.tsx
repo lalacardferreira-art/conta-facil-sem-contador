@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownLeft, ArrowUpRight, Loader2, Trash2 } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { categoriesFor, type Transaction, type TxType } from "@/lib/finance";
+import type { TransactionSuggestion } from "@/lib/smart-entry";
 import { formatAmountInput, parseBRL, todayISO } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -45,9 +46,16 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   transaction: Transaction | null;
   defaultType: TxType;
+  suggestion: TransactionSuggestion | null;
 }
 
-export function TransactionDialog({ open, onOpenChange, transaction, defaultType }: Props) {
+export function TransactionDialog({
+  open,
+  onOpenChange,
+  transaction,
+  defaultType,
+  suggestion,
+}: Props) {
   const queryClient = useQueryClient();
   const [type, setType] = useState<TxType>(defaultType);
   const [amount, setAmount] = useState("");
@@ -67,13 +75,14 @@ export function TransactionDialog({ open, onOpenChange, transaction, defaultType
       setCategory(transaction.category);
       setDate(transaction.occurred_on);
     } else {
-      setType(defaultType);
-      setAmount("");
-      setDescription("");
-      setCategory(categoriesFor(defaultType)[0] ?? "Outros");
-      setDate(todayISO());
+      const nextType = suggestion?.type ?? defaultType;
+      setType(nextType);
+      setAmount(suggestion?.amount == null ? "" : formatAmountInput(suggestion.amount));
+      setDescription(suggestion?.description ?? "");
+      setCategory(suggestion?.category ?? categoriesFor(nextType)[0] ?? "Outros");
+      setDate(suggestion?.occurred_on ?? todayISO());
     }
-  }, [open, transaction, defaultType]);
+  }, [open, transaction, defaultType, suggestion]);
 
   const changeType = (t: TxType) => {
     setType(t);
@@ -145,6 +154,12 @@ export function TransactionDialog({ open, onOpenChange, transaction, defaultType
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4">
+          {suggestion && !transaction && (
+            <div className="flex gap-2 rounded-2xl bg-accent/60 px-3 py-2.5 text-xs leading-relaxed text-accent-foreground">
+              <Sparkles className="mt-0.5 size-4 shrink-0" />
+              Sugestão preenchida pela IA. Confira todos os campos antes de salvar.
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tipo">
             {(["receita", "despesa"] as const).map((t) => {
               const active = type === t;

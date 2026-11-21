@@ -14,14 +14,17 @@ import {
   LayoutDashboard,
   LogOut,
   Plus,
+  Sparkles,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Logo, LogoMark } from "@/components/Logo";
+import { SmartTransactionDialog } from "@/components/SmartTransactionDialog";
 import { TransactionDialog } from "@/components/TransactionDialog";
 import { TxDialogContext, type TxDialogApi } from "@/components/tx-dialog-context";
 import { Button } from "@/components/ui/button";
 import type { Transaction, TxType } from "@/lib/finance";
+import type { TransactionSuggestion } from "@/lib/smart-entry";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -58,7 +61,12 @@ function Paywall({ userId, email }: { userId: string; email?: string | undefined
         continuam guardados.
       </p>
       <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-sm">
-        {["Entradas, saídas e lucro do mês", "Relatórios e planilha", "Imposto do MEI e do Simples", "Sem mensalidade"].map((t) => (
+        {[
+          "Entradas, saídas e lucro do mês",
+          "Relatórios e planilha",
+          "Imposto do MEI e do Simples",
+          "Sem mensalidade",
+        ].map((t) => (
           <li key={t} className="flex items-center gap-2">
             <CheckCircle2 className="size-4 text-income" /> {t}
           </li>
@@ -66,7 +74,10 @@ function Paywall({ userId, email }: { userId: string; email?: string | undefined
       </ul>
       <BuyButton userId={userId} email={email} size="xl" className="mt-8 w-full" />
       <p className="mt-4 text-xs text-muted-foreground">
-        Garantia de 30 dias. <Link to="/reembolso" className="underline">Política de reembolso</Link>
+        Garantia de 30 dias.{" "}
+        <Link to="/reembolso" className="underline">
+          Política de reembolso
+        </Link>
       </p>
     </div>
   );
@@ -77,7 +88,11 @@ function AppShell() {
   const access = useQuery({
     ...accessQuery(user.id),
     refetchInterval: (q) =>
-      typeof window !== "undefined" && window.location.search.includes("compra=ok") && q.state.data?.kind !== "paid" ? 3000 : false,
+      typeof window !== "undefined" &&
+      window.location.search.includes("compra=ok") &&
+      q.state.data?.kind !== "paid"
+        ? 3000
+        : false,
   });
   useEffect(() => {
     if (access.data?.kind === "paid" && window.location.search.includes("compra=ok")) {
@@ -87,19 +102,37 @@ function AppShell() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [smartOpen, setSmartOpen] = useState(false);
   const [editing, setEditing] = useState<Transaction | null>(null);
+  const [suggestion, setSuggestion] = useState<TransactionSuggestion | null>(null);
   const [defaultType, setDefaultType] = useState<TxType>("receita");
 
-  const openNew = useCallback((type: TxType = "receita") => {
-    setEditing(null);
-    setDefaultType(type);
-    setOpen(true);
-  }, []);
+  const openNew = useCallback(
+    (type: TxType = "receita", draft: TransactionSuggestion | null = null) => {
+      setEditing(null);
+      setSuggestion(draft);
+      setDefaultType(type);
+      setOpen(true);
+    },
+    [],
+  );
   const openEdit = useCallback((tx: Transaction) => {
+    setSuggestion(null);
     setEditing(tx);
     setOpen(true);
   }, []);
-  const api = useMemo<TxDialogApi>(() => ({ openNew, openEdit }), [openNew, openEdit]);
+  const openSmart = useCallback(() => setSmartOpen(true), []);
+  const useSuggestion = useCallback(
+    (draft: TransactionSuggestion) => {
+      setSmartOpen(false);
+      openNew(draft.type, draft);
+    },
+    [openNew],
+  );
+  const api = useMemo<TxDialogApi>(
+    () => ({ openNew, openEdit, openSmart }),
+    [openNew, openEdit, openSmart],
+  );
 
   const signOut = async () => {
     await queryClient.cancelQueries();
@@ -119,6 +152,9 @@ function AppShell() {
           </Link>
           <Button size="lg" className="mt-8 w-full" onClick={() => openNew()}>
             <Plus /> Novo lançamento
+          </Button>
+          <Button variant="outline" className="mt-2 w-full" onClick={openSmart}>
+            <Sparkles /> Descrever com IA
           </Button>
           <nav className="mt-6 flex flex-col gap-1">
             {NAV.map(({ to, label, icon: Icon }) => (
@@ -156,7 +192,10 @@ function AppShell() {
           {access.data?.kind === "trial" && (
             <div className="flex flex-wrap items-center justify-center gap-3 border-b bg-accent px-4 py-2 text-sm">
               <span>
-                Teste grátis: falta{access.data.daysLeft > 1 ? "m" : ""} <b>{access.data.daysLeft} dia{access.data.daysLeft > 1 ? "s" : ""}</b>
+                Teste grátis: falta{access.data.daysLeft > 1 ? "m" : ""}{" "}
+                <b>
+                  {access.data.daysLeft} dia{access.data.daysLeft > 1 ? "s" : ""}
+                </b>
               </span>
               <BuyButton userId={user.id} email={user.email} size="sm">
                 Garantir acesso vitalício · {PRICE_LABEL}
@@ -164,7 +203,11 @@ function AppShell() {
             </div>
           )}
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
-            {access.data?.kind === "locked" ? <Paywall userId={user.id} email={user.email} /> : <Outlet />}
+            {access.data?.kind === "locked" ? (
+              <Paywall userId={user.id} email={user.email} />
+            ) : (
+              <Outlet />
+            )}
           </main>
         </div>
       </div>
@@ -194,11 +237,17 @@ function AppShell() {
         ))}
       </nav>
 
+      <SmartTransactionDialog
+        open={smartOpen}
+        onOpenChange={setSmartOpen}
+        onUseSuggestion={useSuggestion}
+      />
       <TransactionDialog
         open={open}
         onOpenChange={setOpen}
         transaction={editing}
         defaultType={defaultType}
+        suggestion={suggestion}
       />
     </TxDialogContext.Provider>
   );
