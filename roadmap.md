@@ -5,5 +5,6 @@
 - [x] Legal pages
 - [x] Audit gaps + test guide
 - [x] Free-text AI transaction classification and cash-impact explanation
-- [ ] Sales funnel analytics from landing visit to confirmed purchase
+- [x] Sales funnel analytics from landing visit to confirmed purchase
+- [ ] Meta Pixel delivery (waiting for the numeric pixel ID)
 - [ ] Refunds removing access automatically (needs refund event subscription)

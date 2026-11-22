@@ -39,3 +39,4 @@ use the editor.
 - Radix `Select` can emit an empty value when its options change; guard `onValueChange` against `""`.
 - Paid access (7-day trial, one-time lifetime purchase) is decided only by `src/lib/access.ts` (client UX) and the `has_app_access` SQL function (RLS on transaction writes); purchases are written only by the signed webhook at `src/routes/api/public/payments/webhook.ts`, so no client can grant itself access.
 - AI transaction classification runs in an authenticated server function through `@lovable.dev/ai-gateway` and returns a validated draft; only the existing user-reviewed browser transaction flow may save it, so credentials stay server-side and AI cannot write financial data directly.
+- Sales analytics emit `project.*` events and Meta standard events from existing user-action handlers without PII or user IDs; purchase events fire only after paid access is confirmed, so ad reporting does not overcount checkout returns.

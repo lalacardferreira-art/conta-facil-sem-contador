@@ -6,6 +6,7 @@ import { CheckCircle2, Lock } from "lucide-react";
 import { BuyButton } from "@/components/BuyButton";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { accessQuery, PRICE_LABEL } from "@/lib/access";
+import { getPaddleEnvironment } from "@/lib/paddle";
 import {
   ArrowLeftRight,
   Building2,
@@ -72,7 +73,13 @@ function Paywall({ userId, email }: { userId: string; email?: string | undefined
           </li>
         ))}
       </ul>
-      <BuyButton userId={userId} email={email} size="xl" className="mt-8 w-full" />
+      <BuyButton
+        userId={userId}
+        email={email}
+        trackingSource="paywall"
+        size="xl"
+        className="mt-8 w-full"
+      />
       <p className="mt-4 text-xs text-muted-foreground">
         Garantia de 30 dias.{" "}
         <Link to="/reembolso" className="underline">
@@ -97,8 +104,36 @@ function AppShell() {
   useEffect(() => {
     if (access.data?.kind === "paid" && window.location.search.includes("compra=ok")) {
       toast.success("Pagamento confirmado! Acesso liberado para sempre.");
+      const key = `calcula-pronto:purchase-tracked:${user.id}`;
+      let alreadyTracked = false;
+      try {
+        alreadyTracked = Boolean(window.sessionStorage.getItem(key));
+        if (!alreadyTracked) window.sessionStorage.setItem(key, "confirmed");
+      } catch {
+        // Storage can be unavailable under stricter privacy settings.
+      }
+      if (!alreadyTracked) {
+        window.__lovableEvents?.track?.("project.purchase_confirmed", {
+          environment: getPaddleEnvironment(),
+          value: 29.9,
+          currency: "BRL",
+        });
+        window.fbq?.("track", "Purchase", { value: 29.9, currency: "BRL" });
+      }
     }
-  }, [access.data?.kind]);
+
+    if (access.data?.kind === "locked") {
+      const key = `calcula-pronto:paywall-viewed:${user.id}`;
+      let alreadyTracked = false;
+      try {
+        alreadyTracked = Boolean(window.sessionStorage.getItem(key));
+        if (!alreadyTracked) window.sessionStorage.setItem(key, "viewed");
+      } catch {
+        // Storage can be unavailable under stricter privacy settings.
+      }
+      if (!alreadyTracked) window.__lovableEvents?.track?.("project.paywall_viewed");
+    }
+  }, [access.data?.kind, user.id]);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -197,7 +232,12 @@ function AppShell() {
                   {access.data.daysLeft} dia{access.data.daysLeft > 1 ? "s" : ""}
                 </b>
               </span>
-              <BuyButton userId={user.id} email={user.email} size="sm">
+              <BuyButton
+                userId={user.id}
+                email={user.email}
+                trackingSource="trial_banner"
+                size="sm"
+              >
                 Garantir acesso vitalício · {PRICE_LABEL}
               </BuyButton>
             </div>

@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.checkout_failed": {
+      "event_schema_version": 1,
+      "description": "The checkout could not be opened.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "environment"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "trial_banner",
+              "paywall"
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "sandbox",
+              "live"
+            ]
+          }
+        }
+      }
+    },
+    "project.checkout_opened": {
+      "event_schema_version": 1,
+      "description": "The Paddle checkout opened after a purchase button was used.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "environment",
+          "value",
+          "currency"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "trial_banner",
+              "paywall"
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "sandbox",
+              "live"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BRL"
+            ]
+          }
+        }
+      }
+    },
+    "project.paywall_viewed": {
+      "event_schema_version": 1,
+      "description": "A signed-in visitor whose trial ended saw the lifetime-access paywall.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "project.purchase_confirmed": {
+      "event_schema_version": 1,
+      "description": "The app confirmed lifetime access after returning from checkout.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "environment",
+          "value",
+          "currency"
+        ],
+        "properties": {
+          "environment": {
+            "type": "string",
+            "enum": [
+              "sandbox",
+              "live"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "BRL"
+            ]
+          }
+        }
+      }
+    },
+    "project.signup_completed": {
+      "event_schema_version": 1,
+      "description": "An account signup succeeded, including signups awaiting confirmation.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "confirmation_required"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "email",
+              "google",
+              "lovable"
+            ]
+          },
+          "confirmation_required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "project.signup_cta_clicked": {
+      "event_schema_version": 1,
+      "description": "A visitor clicked the free-start button on the landing page.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "project.signup_form_opened": {
+      "event_schema_version": 1,
+      "description": "A visitor opened the account creation form.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    }
+  }
+}

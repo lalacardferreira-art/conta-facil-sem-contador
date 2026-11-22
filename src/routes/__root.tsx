@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { initializeMetaPixel } from "../lib/meta-pixel";
 
 function NotFoundComponent() {
   return (
@@ -22,9 +23,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Essa página não existe ou foi movida.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">Essa página não existe ou foi movida.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -85,9 +84,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#f6f3ea" },
       { title: "Calcula Pronto" },
-      { name: "description", content: "Contas da empresa sem contador, para MEI e Simples Nacional." },
+      {
+        name: "description",
+        content: "Contas da empresa sem contador, para MEI e Simples Nacional.",
+      },
       { property: "og:title", content: "Calcula Pronto" },
-      { property: "og:description", content: "Contas da empresa sem contador, para MEI e Simples Nacional." },
+      {
+        property: "og:description",
+        content: "Contas da empresa sem contador, para MEI e Simples Nacional.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -132,13 +137,43 @@ function RootComponent() {
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+
+      const provider = session?.user.app_metadata.provider;
+      const accountAge = session ? Date.now() - new Date(session.user.created_at).getTime() : 0;
+      if (
+        event === "SIGNED_IN" &&
+        (provider === "google" || provider === "lovable") &&
+        accountAge >= 0 &&
+        accountAge <= 15 * 60 * 1000
+      ) {
+        window.__lovableEvents?.track?.("project.signup_completed", {
+          provider,
+          confirmation_required: false,
+        });
+        window.fbq?.("track", "CompleteRegistration");
+      }
     });
     return () => subscription.unsubscribe();
   }, [router, queryClient]);
+
+  const pathname = router.state.location.pathname;
+  useEffect(() => {
+    let active = true;
+    initializeMetaPixel()
+      .then(() => {
+        if (active) window.fbq?.("track", "PageView");
+      })
+      .catch(() => {
+        // Ad blockers and privacy settings may prevent the pixel from loading.
+      });
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>

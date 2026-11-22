@@ -1,6 +1,13 @@
 import { useEffect } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Landmark, LineChart, NotebookPen } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Landmark,
+  LineChart,
+  NotebookPen,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { LegalFooter } from "@/components/LegalPage";
@@ -73,12 +80,17 @@ function Landing() {
               Suas contas prontas, sem precisar de contador.
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              Anote o que entra e o que sai. O Calcula Pronto mostra seu lucro e quanto vai pagar
-              de imposto no mês. Teste 7 dias grátis, depois R$ 29,90 uma única vez.
+              Anote o que entra e o que sai. O Calcula Pronto mostra seu lucro e quanto vai pagar de
+              imposto no mês. Teste 7 dias grátis, depois R$ 29,90 uma única vez.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="xl">
-                <Link to="/auth">
+                <Link
+                  to="/auth"
+                  onClick={() => {
+                    window.__lovableEvents?.track?.("project.signup_cta_clicked");
+                  }}
+                >
                   Começar grátis <ArrowRight />
                 </Link>
               </Button>
@@ -123,13 +135,23 @@ function Landing() {
                           : "grid size-9 place-items-center rounded-xl bg-expense-soft text-expense"
                       }
                     >
-                      {r.inc ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
+                      {r.inc ? (
+                        <ArrowDownLeft className="size-4" />
+                      ) : (
+                        <ArrowUpRight className="size-4" />
+                      )}
                     </span>
                     <span className="flex-1">
                       <span className="block text-sm font-semibold">{r.d}</span>
                       <span className="block text-xs text-muted-foreground">{r.c}</span>
                     </span>
-                    <span className={r.inc ? "num text-sm font-bold text-income" : "num text-sm font-bold text-expense"}>
+                    <span
+                      className={
+                        r.inc
+                          ? "num text-sm font-bold text-income"
+                          : "num text-sm font-bold text-expense"
+                      }
+                    >
                       {r.v}
                     </span>
                   </div>
