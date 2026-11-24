@@ -52,6 +52,10 @@ export const Route = createFileRoute("/_authenticated/painel")({
     meta: [
       { title: "Painel — Calcula Pronto" },
       { name: "description", content: "Lucro do mês, entradas, saídas e imposto estimado." },
+      { property: "og:title", content: "Painel — Calcula Pronto" },
+      { property: "og:description", content: "Acompanhe lucro, entradas, saídas e imposto estimado." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Painel,

@@ -1,8 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { getPaddleEnvironment } from "./paddle";
+import { getPaddleEnvironment } from "./paddle-environment";
+import { LIFETIME_PRICE_ID } from "./purchase";
 
-export const PRICE_ID = "vitalicio_unico";
+export const PRICE_ID = LIFETIME_PRICE_ID;
 export const PRICE_LABEL = "R$ 29,90";
 export const TRIAL_DAYS = 7;
 const DAY = 86_400_000;

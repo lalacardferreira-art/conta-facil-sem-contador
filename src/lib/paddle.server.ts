@@ -1,4 +1,5 @@
 import { Environment, Paddle, EventName } from "@paddle/paddle-node-sdk";
+import type { PaddleEnv } from "./paddle-environment";
 
 const getEnv = (key: string): string => {
   const value = process.env[key];
@@ -7,7 +8,7 @@ const getEnv = (key: string): string => {
 };
 
 export { EventName };
-export type PaddleEnv = "sandbox" | "live";
+export type { PaddleEnv };
 
 const GATEWAY_BASE_URL = "https://connector-gateway.lovable.dev/paddle";
 

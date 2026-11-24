@@ -34,9 +34,9 @@ use the editor.
 ## Project rules
 
 - Tax rules (MEI DAS, Simples Nacional brackets, MEI annual limit) live only in `src/lib/tax.ts` as pure functions covered by `src/lib/tax.test.ts`; pages must call them, never re-implement the math, so one change fixes every screen.
-- Signed-in data is read/written from the browser Supabase client under RLS (`src/lib/finance.ts` query options); all signed-in pages live under `src/routes/_authenticated/` (client-only gate) so no server function is needed for per-user CRUD.
+- Signed-in reads use the browser Supabase client under RLS (`src/lib/finance.ts` query options); transaction writes use authenticated server functions so the server can enforce the deployment's test/live entitlement. All signed-in pages live under `src/routes/_authenticated/` (client-only gate).
 - Month navigation uses the `?mes=AAAA-MM` search param (`monthSearch` in `src/lib/format.ts`) so every page is linkable to a specific month.
 - Radix `Select` can emit an empty value when its options change; guard `onValueChange` against `""`.
-- Paid access (7-day trial, one-time lifetime purchase) is decided only by `src/lib/access.ts` (client UX) and the `has_app_access` SQL function (RLS on transaction writes); purchases are written only by the signed webhook at `src/routes/api/public/payments/webhook.ts`, so no client can grant itself access.
-- AI transaction classification runs in an authenticated server function through `@lovable.dev/ai-gateway` and returns a validated draft; only the existing user-reviewed browser transaction flow may save it, so credentials stay server-side and AI cannot write financial data directly.
+- Paid access (7-day trial, one-time lifetime purchase) is decided only by `src/lib/access.ts` (client UX) and the environment-aware `has_app_access` SQL function; purchases are written only by the signed webhook at `src/routes/api/public/payments/webhook.ts`, and approved refunds revoke access without being overwritten by completion replays.
+- AI transaction classification runs in an authenticated server function through `@lovable.dev/ai-gateway` and returns a validated draft; only the existing user-reviewed transaction flow may save it, so credentials stay server-side and AI cannot write financial data directly.
 - Sales analytics emit `project.*` events and Meta standard events from existing user-action handlers without PII or user IDs; purchase events fire only after paid access is confirmed, so ad reporting does not overcount checkout returns.

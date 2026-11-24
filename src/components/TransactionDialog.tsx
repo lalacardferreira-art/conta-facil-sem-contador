@@ -3,8 +3,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowDownLeft, ArrowUpRight, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
 import { categoriesFor, type Transaction, type TxType } from "@/lib/finance";
+import { deleteTransaction, saveTransaction } from "@/lib/transactions.functions";
+import { transactionWriteSchema } from "@/lib/transaction-write";
 import type { TransactionSuggestion } from "@/lib/smart-entry";
 import { formatAmountInput, parseBRL, todayISO } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -25,21 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const schema = z.object({
-  type: z.enum(["receita", "despesa"]),
-  description: z
-    .string()
-    .trim()
-    .min(1, "Escreva uma descrição curta")
-    .max(140, "Use no máximo 140 caracteres"),
-  amount: z
-    .number({ invalid_type_error: "Informe o valor" })
-    .positive("O valor precisa ser maior que zero")
-    .max(999_999_999, "Valor muito alto"),
-  category: z.string().min(1, "Escolha uma categoria").max(60),
-  occurred_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha uma data"),
-});
 
 interface Props {
   open: boolean;
@@ -97,35 +83,31 @@ export function TransactionDialog({
   };
 
   const save = useMutation({
-    mutationFn: async (values: z.infer<typeof schema>) => {
-      if (transaction) {
-        const { error } = await supabase
-          .from("transactions")
-          .update(values)
-          .eq("id", transaction.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("transactions").insert(values);
-        if (error) throw error;
-      }
+    mutationFn: async (values: z.infer<typeof transactionWriteSchema>) => {
+      const result = await saveTransaction({
+        data: { ...values, ...(transaction ? { id: transaction.id } : {}) },
+      });
+      if (!result.ok) throw new Error(result.message);
     },
     onSuccess: () => done(transaction ? "Lançamento atualizado" : "Lançamento salvo"),
-    onError: () => toast.error("Não foi possível salvar. Tente de novo."),
+    onError: (error) =>
+      toast.error(error instanceof Error ? error.message : "Não foi possível salvar. Tente de novo."),
   });
 
   const remove = useMutation({
     mutationFn: async () => {
       if (!transaction) return;
-      const { error } = await supabase.from("transactions").delete().eq("id", transaction.id);
-      if (error) throw error;
+      const result = await deleteTransaction({ data: { id: transaction.id } });
+      if (!result.ok) throw new Error(result.message);
     },
     onSuccess: () => done("Lançamento apagado"),
-    onError: () => toast.error("Não foi possível apagar. Tente de novo."),
+    onError: (error) =>
+      toast.error(error instanceof Error ? error.message : "Não foi possível apagar. Tente de novo."),
   });
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse({
+    const parsed = transactionWriteSchema.safeParse({
       type,
       description,
       amount: parseBRL(amount) ?? Number.NaN,

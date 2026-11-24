@@ -142,8 +142,10 @@ function RootComponent() {
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
 
-      const provider = session?.user.app_metadata.provider;
-      const accountAge = session ? Date.now() - new Date(session.user.created_at).getTime() : 0;
+      const provider = session?.user?.app_metadata?.provider;
+      const accountAge = session?.user
+        ? Date.now() - new Date(session.user.created_at).getTime()
+        : 0;
       if (
         event === "SIGNED_IN" &&
         (provider === "google" || provider === "lovable") &&

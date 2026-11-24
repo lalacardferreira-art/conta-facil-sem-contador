@@ -16,6 +16,7 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ReembolsoRouteImport } from './routes/reembolso'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
 import { Route as AuthenticatedEmpresaRouteImport } from './routes/_authenticated/empresa'
 import { Route as AuthenticatedImpostosRouteImport } from './routes/_authenticated/impostos'
 import { Route as AuthenticatedLancamentosRouteImport } from './routes/_authenticated/lancamentos'
@@ -57,6 +58,11 @@ const TermosRoute = TermosRouteImport.update({
   path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedContaRoute = AuthenticatedContaRouteImport.update({
+  id: '/conta',
+  path: '/conta',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedEmpresaRoute = AuthenticatedEmpresaRouteImport.update({
   id: '/empresa',
   path: '/empresa',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/reembolso': typeof ReembolsoRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
+  '/conta': typeof AuthenticatedContaRoute
   '/empresa': typeof AuthenticatedEmpresaRoute
   '/impostos': typeof AuthenticatedImpostosRoute
   '/lancamentos': typeof AuthenticatedLancamentosRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/reembolso': typeof ReembolsoRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
+  '/conta': typeof AuthenticatedContaRoute
   '/empresa': typeof AuthenticatedEmpresaRoute
   '/impostos': typeof AuthenticatedImpostosRoute
   '/lancamentos': typeof AuthenticatedLancamentosRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/reembolso': typeof ReembolsoRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
+  '/_authenticated/conta': typeof AuthenticatedContaRoute
   '/_authenticated/empresa': typeof AuthenticatedEmpresaRoute
   '/_authenticated/impostos': typeof AuthenticatedImpostosRoute
   '/_authenticated/lancamentos': typeof AuthenticatedLancamentosRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/reembolso'
     | '/reset-password'
     | '/termos'
+    | '/conta'
     | '/empresa'
     | '/impostos'
     | '/lancamentos'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/reembolso'
     | '/reset-password'
     | '/termos'
+    | '/conta'
     | '/empresa'
     | '/impostos'
     | '/lancamentos'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/reembolso'
     | '/reset-password'
     | '/termos'
+    | '/_authenticated/conta'
     | '/_authenticated/empresa'
     | '/_authenticated/impostos'
     | '/_authenticated/lancamentos'
@@ -242,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/conta': {
+      id: '/_authenticated/conta'
+      path: '/conta'
+      fullPath: '/conta'
+      preLoaderRoute: typeof AuthenticatedContaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/empresa': {
       id: '/_authenticated/empresa'
       path: '/empresa'
@@ -288,6 +307,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedContaRoute: typeof AuthenticatedContaRoute
   AuthenticatedEmpresaRoute: typeof AuthenticatedEmpresaRoute
   AuthenticatedImpostosRoute: typeof AuthenticatedImpostosRoute
   AuthenticatedLancamentosRoute: typeof AuthenticatedLancamentosRoute
@@ -296,6 +316,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedContaRoute: AuthenticatedContaRoute,
   AuthenticatedEmpresaRoute: AuthenticatedEmpresaRoute,
   AuthenticatedImpostosRoute: AuthenticatedImpostosRoute,
   AuthenticatedLancamentosRoute: AuthenticatedLancamentosRoute,

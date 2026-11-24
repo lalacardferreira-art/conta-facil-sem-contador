@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { CheckCircle2, Lock } from "lucide-react";
@@ -16,6 +16,7 @@ import {
   LogOut,
   Plus,
   Sparkles,
+  UserRound,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -48,6 +49,7 @@ const NAV = [
   { to: "/relatorio", label: "Relatório", icon: FileBarChart },
   { to: "/impostos", label: "Impostos", icon: Landmark },
   { to: "/empresa", label: "Empresa", icon: Building2 },
+  { to: "/conta", label: "Conta", icon: UserRound },
 ] as const;
 
 function Paywall({ userId, email }: { userId: string; email?: string | undefined }) {
@@ -86,12 +88,17 @@ function Paywall({ userId, email }: { userId: string; email?: string | undefined
           Política de reembolso
         </Link>
       </p>
+      <Link to="/conta" className="mt-5 inline-block text-sm font-semibold text-primary underline">
+        Conta, compras e exclusão de dados
+      </Link>
     </div>
   );
 }
 
 function AppShell() {
   const { user } = Route.useRouteContext();
+  const { pathname } = useLocation();
+  const isAccountPage = pathname === "/conta";
   const access = useQuery({
     ...accessQuery(user.id),
     refetchInterval: (q) =>
@@ -185,10 +192,20 @@ function AppShell() {
           <Link to="/painel" className="px-2">
             <Logo />
           </Link>
-          <Button size="lg" className="mt-8 w-full" onClick={() => openNew()}>
+          <Button
+            size="lg"
+            className="mt-8 w-full"
+            onClick={() => openNew()}
+            disabled={access.data?.kind === "locked"}
+          >
             <Plus /> Novo lançamento
           </Button>
-          <Button variant="outline" className="mt-2 w-full" onClick={openSmart}>
+          <Button
+            variant="outline"
+            className="mt-2 w-full"
+            onClick={openSmart}
+            disabled={access.data?.kind === "locked"}
+          >
             <Sparkles /> Descrever com IA
           </Button>
           <nav className="mt-6 flex flex-col gap-1">
@@ -243,7 +260,7 @@ function AppShell() {
             </div>
           )}
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
-            {access.data?.kind === "locked" ? (
+            {access.data?.kind === "locked" && !isAccountPage ? (
               <Paywall userId={user.id} email={user.email} />
             ) : (
               <Outlet />
@@ -253,17 +270,19 @@ function AppShell() {
       </div>
 
       {/* Mobile FAB */}
-      <button
-        type="button"
-        onClick={() => openNew()}
-        aria-label="Novo lançamento"
-        className="fixed bottom-24 right-4 z-40 grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-fab transition-transform active:scale-95 lg:hidden"
-      >
-        <Plus className="size-6" />
-      </button>
+      {access.data?.kind !== "locked" && (
+        <button
+          type="button"
+          onClick={() => openNew()}
+          aria-label="Novo lançamento"
+          className="fixed bottom-24 right-4 z-40 grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-fab transition-transform active:scale-95 lg:hidden"
+        >
+          <Plus className="size-6" />
+        </button>
+      )}
 
       {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card/95 px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-1.5 backdrop-blur lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t bg-card/95 px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-1.5 backdrop-blur lg:hidden">
         {NAV.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}

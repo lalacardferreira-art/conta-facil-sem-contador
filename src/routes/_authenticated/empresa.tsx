@@ -33,6 +33,10 @@ export const Route = createFileRoute("/_authenticated/empresa")({
     meta: [
       { title: "Minha empresa — Calcula Pronto" },
       { name: "description", content: "Nome da empresa e regime de impostos." },
+      { property: "og:title", content: "Minha empresa — Calcula Pronto" },
+      { property: "og:description", content: "Configure o nome e o regime de impostos da empresa." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Empresa,

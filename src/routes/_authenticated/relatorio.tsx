@@ -43,6 +43,10 @@ export const Route = createFileRoute("/_authenticated/relatorio")({
     meta: [
       { title: "Relatório mensal — Calcula Pronto" },
       { name: "description", content: "Resultado do mês e do ano, com gastos por categoria." },
+      { property: "og:title", content: "Relatório mensal — Calcula Pronto" },
+      { property: "og:description", content: "Veja o resultado mensal e anual e os gastos por categoria." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Relatorio,

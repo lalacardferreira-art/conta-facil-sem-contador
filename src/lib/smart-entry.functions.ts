@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { GatewayError, RateLimitError, generateResponse } from "@lovable.dev/ai-gateway";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { getPaddleEnvironment } from "./paddle-environment";
 import {
   parseTransactionSuggestion,
   smartEntryInputSchema,
@@ -16,6 +17,7 @@ export const classifyTransaction = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<SmartEntryResponse> => {
     const { data: hasAccess, error: accessError } = await context.supabase.rpc("has_app_access", {
       _uid: context.userId,
+      _env: getPaddleEnvironment(),
     });
     if (accessError) {
       console.error("[smart-entry] Access check failed", accessError.code);

@@ -60,7 +60,8 @@ export const Route = createFileRoute("/privacidade")({
       <h2>Seus direitos</h2>
       <p>
         Você pode pedir acesso, correção, exclusão, portabilidade, informação sobre compartilhamento
-        e revogar consentimento, além de reclamar à ANPD.
+        e revogar consentimento, além de reclamar à ANPD. Em <b>Conta e acesso</b>, você pode excluir
+        sua conta e seus dados do app; essa ação não solicita reembolso automaticamente.
       </p>
       <h2>Segurança</h2>
       <p>

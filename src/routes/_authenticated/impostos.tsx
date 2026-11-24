@@ -50,6 +50,10 @@ export const Route = createFileRoute("/_authenticated/impostos")({
     meta: [
       { title: "Impostos — Calcula Pronto" },
       { name: "description", content: "Estimativa do DAS do MEI ou do Simples Nacional." },
+      { property: "og:title", content: "Impostos — Calcula Pronto" },
+      { property: "og:description", content: "Estime o DAS do MEI ou do Simples Nacional." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Impostos,

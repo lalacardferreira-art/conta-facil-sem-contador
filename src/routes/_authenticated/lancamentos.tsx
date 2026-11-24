@@ -28,6 +28,10 @@ export const Route = createFileRoute("/_authenticated/lancamentos")({
     meta: [
       { title: "Lançamentos — Calcula Pronto" },
       { name: "description", content: "Todas as entradas e saídas da sua empresa." },
+      { property: "og:title", content: "Lançamentos — Calcula Pronto" },
+      { property: "og:description", content: "Consulte e exporte as entradas e saídas da sua empresa." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Lancamentos,
