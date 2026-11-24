@@ -15,6 +15,13 @@
       "when": 1795279599086,
       "tag": "0001_purchases_and_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795552818197,
+      "tag": "0002_secure_purchase_access_and_account_deletion",
+      "breakpoints": true
     }
   ]
 }
