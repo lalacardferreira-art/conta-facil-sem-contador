@@ -14,3 +14,5 @@
 - [ ] Complete a test checkout and refund manually (hosted payment forms require user action)
 - [ ] Meta Pixel delivery (waiting for the numeric pixel ID)
 - [ ] Publish to sync the lifetime price to live, then complete seller verification (user action)
+- [ ] Connect the existing custom domain (DNS setup at the user's provider)
+- [ ] Enable real Mercado Pago payments (connection and migration from existing payments require user action)
