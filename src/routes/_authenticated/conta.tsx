@@ -10,6 +10,7 @@ import { CheckCircle2, KeyRound, Loader2, Mail, ReceiptText, Trash2 } from "luci
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
 import { accessQuery, PRICE_LABEL, TRIAL_DAYS } from "@/lib/access";
 import { deleteAccount } from "@/lib/account.functions";
 import { DELETE_ACCOUNT_CONFIRMATION } from "@/lib/account";
@@ -62,6 +63,14 @@ export const Route = createFileRoute("/_authenticated/conta")({
 });
 
 const emailSchema = z.string().trim().email("Informe um e-mail válido").max(255);
+
+async function clearDeletedAccountSession() {
+  supabase.auth.stopAutoRefresh();
+  const supabaseUrl = import.meta.env["VITE_SUPABASE_URL"] as string;
+  const hostPrefix = new URL(supabaseUrl).hostname.split(".")[0];
+  const storage = brokeredPreviewStorage();
+  await storage?.removeItem(`sb-${hostPrefix}-auth-token`);
+}
 
 function AccountPage() {
   const { user } = Route.useRouteContext();
@@ -124,7 +133,7 @@ function AccountPage() {
     onSuccess: async () => {
       await queryClient.cancelQueries();
       queryClient.clear();
-      await supabase.auth.signOut({ scope: "local" });
+      await clearDeletedAccountSession();
       toast.success("Sua conta e seus dados foram excluídos.");
       navigate({ to: "/auth", replace: true });
     },
