@@ -89,7 +89,14 @@ function AccountPage() {
       setNewEmail("");
       toast.success("Confira seu e-mail para confirmar a troca.");
     },
-    onError: () => toast.error("Não foi possível trocar o e-mail. Tente de novo."),
+    onError: (error) => {
+      const message = error instanceof Error ? error.message : "";
+      toast.error(
+        /not allowed|placeholder|reserved|mistyped/i.test(message)
+          ? "Esse endereço de e-mail não é aceito. Confira se digitou corretamente."
+          : "Não foi possível trocar o e-mail. Tente de novo.",
+      );
+    },
   });
 
   const changePassword = useMutation({
