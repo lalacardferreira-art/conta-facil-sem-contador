@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
 
 export const SELLER = "57.295.067 Larissa Cardoso Ferreira Barros";
-export const SUPPORT_NOTE = "pelo e-mail usado na compra ou pelo site paddle.net";
+export const SUPPORT_NOTE = "pelo e-mail usado na compra";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (

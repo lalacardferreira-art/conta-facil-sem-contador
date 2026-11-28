@@ -42,8 +42,7 @@ export const Route = createFileRoute("/privacidade")({
       <ul>
         <li>Prestadores de serviço de hospedagem e infraestrutura;</li>
         <li>
-          Paddle, revendedora oficial (Merchant of Record), para a venda, pagamentos, impostos e
-          notas;
+          Mercado Pago, para processar pagamentos, reembolsos e prevenção a fraudes;
         </li>
         <li>
           Meta Platforms, para medir campanhas e conversões no Facebook e Instagram por meio do Meta

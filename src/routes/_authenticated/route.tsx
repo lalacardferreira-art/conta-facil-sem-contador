@@ -6,7 +6,8 @@ import { CheckCircle2, Lock } from "lucide-react";
 import { BuyButton } from "@/components/BuyButton";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { accessQuery, PRICE_LABEL } from "@/lib/access";
-import { getPaddleEnvironment } from "@/lib/paddle";
+import { getPaddleEnvironment } from "@/lib/paddle-environment";
+import { confirmMyMercadoPagoPayment } from "@/utils/mercadopago.functions";
 import {
   ArrowLeftRight,
   Building2,
@@ -108,6 +109,22 @@ function AppShell() {
         ? 3000
         : false,
   });
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!window.location.search.includes("compra=ok")) return;
+    let tries = 0;
+    const check = () =>
+      confirmMyMercadoPagoPayment()
+        .then(() => queryClient.invalidateQueries({ queryKey: ["access", user.id] }))
+        .catch((e) => console.error(e));
+    void check();
+    const timer = window.setInterval(() => {
+      tries += 1;
+      if (tries > 20) window.clearInterval(timer);
+      else void check();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [queryClient, user.id]);
   useEffect(() => {
     if (access.data?.kind === "paid" && window.location.search.includes("compra=ok")) {
       toast.success("Pagamento confirmado! Acesso liberado para sempre.");
@@ -142,7 +159,6 @@ function AppShell() {
     }
   }, [access.data?.kind, user.id]);
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [smartOpen, setSmartOpen] = useState(false);
   const [editing, setEditing] = useState<Transaction | null>(null);

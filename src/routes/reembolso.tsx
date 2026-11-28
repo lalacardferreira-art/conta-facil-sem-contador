@@ -20,7 +20,7 @@ export const Route = createFileRoute("/reembolso")({
       </p>
       <h2>Como pedir</h2>
       <p>
-        Os reembolsos são processados pela nossa empresa de pagamentos, a Paddle. Peça {SUPPORT_NOTE}.
+        Os reembolsos são processados pelo Mercado Pago, nossa empresa de pagamentos. Peça {SUPPORT_NOTE}.
         Após o reembolso, o acesso vitalício é cancelado.
       </p>
     </LegalPage>

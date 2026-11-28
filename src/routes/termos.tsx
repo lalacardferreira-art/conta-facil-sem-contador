@@ -40,14 +40,8 @@ export const Route = createFileRoute("/termos")({
       <p>O software, a marca e os materiais do Calcula Pronto são nossos. Você recebe uma licença pessoal, não exclusiva e intransferível de uso. Os dados que você lança continuam seus.</p>
       <h2>Pagamento</h2>
       <p>
-        O acesso vitalício custa R$ 29,90 em pagamento único, após 7 dias de teste grátis. Nosso
-        processo de compra é conduzido pela revendedora online Paddle.com. A Paddle.com é a
-        Merchant of Record (vendedora oficial) de todos os nossos pedidos. A Paddle presta o
-        atendimento sobre cobranças e cuida de devoluções. Pagamento, impostos e reembolsos seguem
-        os{" "}
-        <a className="underline" href="https://www.paddle.com/legal/checkout-buyer-terms" target="_blank" rel="noreferrer">
-          Termos do Comprador da Paddle
-        </a>.
+        O acesso vitalício custa R$ 29,90 em pagamento único, após 7 dias de teste grátis. O pagamento é
+        processado pelo Mercado Pago, que pode aplicar seus próprios termos de uso para a transação..
       </p>
       <h2>Disponibilidade</h2>
       <p>Não garantimos funcionamento ininterrupto ou livre de erros. Na máxima extensão permitida por lei, o serviço é fornecido "como está", e nossa responsabilidade fica limitada ao valor que você pagou.</p>
