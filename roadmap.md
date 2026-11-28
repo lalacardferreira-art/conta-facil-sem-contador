@@ -13,6 +13,6 @@
 - [x] Verify checkout opening, transaction writes, expired-trial UI, recovery guard, and account deletion in preview
 - [ ] Complete a test checkout and refund manually (hosted payment forms require user action)
 - [ ] Meta Pixel delivery (waiting for the numeric pixel ID)
-- [ ] Publish to sync the lifetime price to live, then complete seller verification (user action)
+- [ ] Publish the product after configuring Mercado Pago (waiting for the user's connection)
 - [ ] Connect the existing custom domain (DNS setup at the user's provider)
-- [ ] Enable real Mercado Pago payments (connection and migration from existing payments require user action)
+- [ ] Enable real Mercado Pago payments (waiting for the user's account connection; then adapt checkout and access confirmation)
