@@ -14,6 +14,6 @@
 - [ ] Complete a test checkout and refund manually (hosted payment forms require user action)
 - [ ] Meta Pixel delivery (waiting for the numeric pixel ID)
 - [x] Publish the product with Mercado Pago checkout
-- [ ] Connect the existing custom domain (DNS setup at the user's provider)
+- [x] Use the Lovable URL as the official ad link (custom domain dropped)
 - [x] Mercado Pago checkout, access confirmation and refund revocation
 - [ ] Receive real money: reconnect Mercado Pago with production credentials (connected account is a test account)
