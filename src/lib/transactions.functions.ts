@@ -1,29 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { getPaddleEnvironment } from "./paddle-environment";
+import { checkFeatureAccess } from "./entitlement-gate";
 import { transactionSaveInputSchema } from "./transaction-write";
 
-const ACCESS_MESSAGE = "Seu teste grátis acabou. Compre o acesso vitalício para continuar.";
+const ACCESS_MESSAGE = "Compre o acesso vitalício para lançar e editar seus dados.";
 const GENERIC_MESSAGE = "Não foi possível salvar. Tente de novo.";
 
 type WriteResult = { ok: true } | { ok: false; message: string };
 
 async function hasCurrentAccess(
-  supabase: {
-    rpc: (
-      fn: "has_app_access",
-      args: { _uid: string; _env: "sandbox" | "live" },
-    ) => PromiseLike<{ data: boolean | null; error: { code?: string } | null }>;
-  },
+  supabase: Parameters<typeof checkFeatureAccess>[0],
   userId: string,
 ): Promise<{ allowed: boolean; failed: boolean }> {
-  const { data, error } = await supabase.rpc("has_app_access", {
-    _uid: userId,
-    _env: getPaddleEnvironment(),
-  });
-  if (error) console.error("[transactions] Access check failed", error.code);
-  return { allowed: data === true, failed: Boolean(error) };
+  return checkFeatureAccess(supabase, userId, "transactions");
 }
 
 export const saveTransaction = createServerFn({ method: "POST" })

@@ -40,7 +40,7 @@ export const Route = createFileRoute("/termos")({
       <p>O software, a marca e os materiais do Calcula Pronto são nossos. Você recebe uma licença pessoal, não exclusiva e intransferível de uso. Os dados que você lança continuam seus.</p>
       <h2>Pagamento</h2>
       <p>
-        O acesso vitalício custa R$ 29,90 em pagamento único, após 7 dias de teste grátis. O pagamento é
+        O Plano Básico (acesso vitalício) custa R$ 29,90 em pagamento único, sem período de teste grátis e sem renovação. O pagamento é
         processado pelo Mercado Pago, que pode aplicar seus próprios termos de uso para a transação..
       </p>
       <h2>Disponibilidade</h2>

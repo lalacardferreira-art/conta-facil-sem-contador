@@ -28,8 +28,18 @@ export async function mercadopago<T = unknown>(
 }
 
 /** Applies one fetched payment. Refunds always win; completions never reopen a refund. */
+let sellerIsTestCache: boolean | null = null;
+/** Reads the connected seller account; test users never produce live purchases. */
+export async function sellerIsTestUser(): Promise<boolean> {
+  if (sellerIsTestCache !== null) return sellerIsTestCache;
+  const me = await mercadopago<{ tags?: unknown }>("users/me");
+  sellerIsTestCache = Array.isArray(me.tags) && me.tags.includes("test_user");
+  return sellerIsTestCache;
+}
+
+/** Applies one fetched payment. Refunds always win; completions never reopen a refund; pending never downgrades. */
 export async function applyPayment(payment: MercadoPagoPaymentLike): Promise<boolean> {
-  const decision = decidePayment(payment);
+  const decision = decidePayment(payment, { sellerIsTestUser: await sellerIsTestUser() });
   if (decision.action === "ignore") return false;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const row = {
@@ -47,9 +57,23 @@ export async function applyPayment(payment: MercadoPagoPaymentLike): Promise<boo
     if (error) throw error;
     return true;
   }
-  const { error } = await supabaseAdmin
+  if (decision.action === "pending") {
+    const { error } = await supabaseAdmin
+      .from("purchases")
+      .upsert({ ...row, status: "pending" }, { onConflict: "paddle_transaction_id", ignoreDuplicates: true });
+    if (error) throw error;
+    return true;
+  }
+  // Completion: insert, or promote only a pending row. Never reopens a refund.
+  const { error: insertError } = await supabaseAdmin
     .from("purchases")
     .upsert({ ...row, status: "completed" }, { onConflict: "paddle_transaction_id", ignoreDuplicates: true });
+  if (insertError) throw insertError;
+  const { error } = await supabaseAdmin
+    .from("purchases")
+    .update({ status: "completed", updated_at: row.updated_at })
+    .eq("paddle_transaction_id", row.paddle_transaction_id)
+    .eq("status", "pending");
   if (error) throw error;
   return true;
 }

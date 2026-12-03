@@ -27,6 +27,7 @@ export function LegalFooter() {
   return (
     <footer className="border-t bg-background/70 py-6 text-center text-xs text-muted-foreground">
       <nav className="mb-2 flex justify-center gap-4">
+        <Link to="/planos" className="hover:underline">Planos</Link>
         <Link to="/termos" className="hover:underline">Termos de uso</Link>
         <Link to="/reembolso" className="hover:underline">Reembolso</Link>
         <Link to="/privacidade" className="hover:underline">Privacidade</Link>

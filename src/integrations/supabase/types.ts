@@ -25,6 +25,7 @@ export type Database = {
           simples_annex: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_name?: string
           created_at?: string
@@ -59,6 +60,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           environment: string
@@ -91,6 +93,54 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          created_at: string
+          current_period_end: string | null
+          environment: string
+          id: string
+          plan: string
+          provider: string | null
+          provider_subscription_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          current_period_end?: string | null
+          environment: string
+          id?: string
+          plan?: string
+          provider?: string | null
+          provider_subscription_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_period_end?: string | null
+          environment?: string
+          id?: string
+          plan?: string
+          provider?: string | null
+          provider_subscription_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transactions: {
         Row: {
           amount: number
@@ -102,6 +152,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category?: string
@@ -140,6 +191,7 @@ export type Database = {
       has_app_access:
         | { Args: { _uid: string }; Returns: boolean }
         | { Args: { _env: string; _uid: string }; Returns: boolean }
+      has_pro_access: { Args: { _env: string; _uid: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

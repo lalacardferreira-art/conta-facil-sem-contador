@@ -53,16 +53,27 @@ const NAV = [
   { to: "/conta", label: "Conta", icon: UserRound },
 ] as const;
 
-function Paywall({ userId, email }: { userId: string; email?: string | undefined }) {
+function Paywall({
+  userId,
+  email,
+  pending,
+}: {
+  userId: string;
+  email?: string | undefined;
+  pending: boolean;
+}) {
   return (
     <div className="mx-auto max-w-md py-10 text-center">
       <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground">
         <Lock className="size-6" />
       </span>
-      <h1 className="mt-5 font-display text-3xl font-extrabold">Seu teste grátis acabou</h1>
+      <h1 className="mt-5 font-display text-3xl font-extrabold">
+        {pending ? "Pagamento em análise" : "Libere seu acesso vitalício"}
+      </h1>
       <p className="mt-3 text-muted-foreground">
-        Pague {PRICE_LABEL} uma única vez e use o Calcula Pronto para sempre. Seus lançamentos
-        continuam guardados.
+        {pending
+          ? "O Mercado Pago ainda não confirmou seu pagamento. O acesso é liberado sozinho assim que ele for aprovado."
+          : `Pague ${PRICE_LABEL} uma única vez e use o Calcula Pronto para sempre. Sem mensalidade.`}
       </p>
       <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-sm">
         {[
@@ -105,10 +116,12 @@ function AppShell() {
     refetchInterval: (q) =>
       typeof window !== "undefined" &&
       window.location.search.includes("compra=ok") &&
-      q.state.data?.kind !== "paid"
+      q.state.data?.access.kind !== "paid"
         ? 3000
         : false,
   });
+  // No free trial: blocked until a purchase is confirmed. The server re-checks every write.
+  const locked = access.data?.kind === "locked" || access.data?.kind === "pending";
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!window.location.search.includes("compra=ok")) return;
@@ -146,7 +159,7 @@ function AppShell() {
       }
     }
 
-    if (access.data?.kind === "locked") {
+    if (access.data?.kind === "locked" || access.data?.kind === "pending") {
       const key = `calcula-pronto:paywall-viewed:${user.id}`;
       let alreadyTracked = false;
       try {
@@ -212,7 +225,7 @@ function AppShell() {
             size="lg"
             className="mt-8 w-full"
             onClick={() => openNew()}
-            disabled={access.data?.kind === "locked"}
+            disabled={locked}
           >
             <Plus /> Novo lançamento
           </Button>
@@ -220,7 +233,7 @@ function AppShell() {
             variant="outline"
             className="mt-2 w-full"
             onClick={openSmart}
-            disabled={access.data?.kind === "locked"}
+            disabled={locked}
           >
             <Sparkles /> Descrever com IA
           </Button>
@@ -257,27 +270,9 @@ function AppShell() {
             </Button>
           </header>
 
-          {access.data?.kind === "trial" && (
-            <div className="flex flex-wrap items-center justify-center gap-3 border-b bg-accent px-4 py-2 text-sm">
-              <span>
-                Teste grátis: falta{access.data.daysLeft > 1 ? "m" : ""}{" "}
-                <b>
-                  {access.data.daysLeft} dia{access.data.daysLeft > 1 ? "s" : ""}
-                </b>
-              </span>
-              <BuyButton
-                userId={user.id}
-                email={user.email}
-                trackingSource="trial_banner"
-                size="sm"
-              >
-                Garantir acesso vitalício · {PRICE_LABEL}
-              </BuyButton>
-            </div>
-          )}
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
-            {access.data?.kind === "locked" && !isAccountPage ? (
-              <Paywall userId={user.id} email={user.email} />
+            {locked && !isAccountPage ? (
+              <Paywall userId={user.id} email={user.email} pending={access.data?.kind === "pending"} />
             ) : (
               <Outlet />
             )}
@@ -286,7 +281,7 @@ function AppShell() {
       </div>
 
       {/* Mobile FAB */}
-      {access.data?.kind !== "locked" && (
+      {!locked && (
         <button
           type="button"
           onClick={() => openNew()}

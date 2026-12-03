@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
-import { accessQuery, PRICE_LABEL, TRIAL_DAYS } from "@/lib/access";
+import { accessQuery, PRICE_LABEL } from "@/lib/access";
 import { deleteAccount } from "@/lib/account.functions";
 import { DELETE_ACCOUNT_CONFIRMATION } from "@/lib/account";
 import { formatBRL } from "@/lib/format";
@@ -188,17 +188,19 @@ function AccountPage() {
           <div>
             <h2 className="font-display text-lg font-bold">
               {access.kind === "paid"
-                ? "Acesso vitalício ativo"
-                : access.kind === "trial"
-                  ? `Teste grátis: ${access.daysLeft} ${access.daysLeft === 1 ? "dia" : "dias"} restantes`
-                  : "Teste grátis encerrado"}
+                ? access.pro
+                  ? "Calcula Pro ativo"
+                  : "Plano Básico · acesso vitalício ativo"
+                : access.kind === "pending"
+                  ? "Pagamento em análise"
+                  : "Acesso ainda não liberado"}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {access.kind === "paid"
                 ? `Você pagou ${PRICE_LABEL} uma única vez. Não há mensalidade nem renovação.`
-                : access.kind === "trial"
-                  ? `Aproveite todos os recursos durante os ${TRIAL_DAYS} dias de teste.`
-                  : "Compre o acesso vitalício para voltar a lançar e editar seus dados."}
+                : access.kind === "pending"
+                  ? "O acesso é liberado assim que o Mercado Pago aprovar o pagamento."
+                  : `Compre o Plano Básico por ${PRICE_LABEL}, pagamento único, para lançar e editar seus dados.`}
             </p>
           </div>
         </div>
@@ -227,7 +229,11 @@ function AccountPage() {
                 <div className="text-right">
                   <p className="num font-semibold">{formatBRL(29.9)}</p>
                   <p className={purchase.status === "refunded" ? "text-xs text-expense" : "text-xs text-income"}>
-                    {purchase.status === "refunded" ? "Reembolsado" : "Pagamento confirmado"}
+                    {purchase.status === "refunded"
+                      ? "Reembolsado"
+                      : purchase.status === "pending"
+                        ? "Pagamento em análise"
+                        : "Pagamento confirmado"}
                   </p>
                 </div>
               </li>

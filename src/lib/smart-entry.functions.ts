@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { GatewayError, RateLimitError, generateResponse } from "@lovable.dev/ai-gateway";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { getPaddleEnvironment } from "./paddle-environment";
+import { checkFeatureAccess } from "./entitlement-gate";
 import {
   parseTransactionSuggestion,
   smartEntryInputSchema,
@@ -15,18 +15,13 @@ export const classifyTransaction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => smartEntryInputSchema.parse(input))
   .handler(async ({ data, context }): Promise<SmartEntryResponse> => {
-    const { data: hasAccess, error: accessError } = await context.supabase.rpc("has_app_access", {
-      _uid: context.userId,
-      _env: getPaddleEnvironment(),
-    });
-    if (accessError) {
-      console.error("[smart-entry] Access check failed", accessError.code);
+    const access = await checkFeatureAccess(context.supabase, context.userId, "smart_entry");
+    const hasAccess = access.allowed;
+    if (access.failed) {
       return failure("Não foi possível confirmar seu acesso. Tente novamente.");
     }
     if (!hasAccess) {
-      return failure(
-        "Seu teste grátis acabou. Garanta seu acesso para usar a análise inteligente.",
-      );
+      return failure("Garanta seu acesso vitalício para usar a análise inteligente.");
     }
 
     try {

@@ -81,7 +81,7 @@ function Landing() {
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
               Anote o que entra e o que sai. O Calcula Pronto mostra seu lucro e quanto vai pagar de
-              imposto no mês. Teste 7 dias grátis, depois R$ 29,90 uma única vez.
+              imposto no mês. R$ 29,90 uma única vez, acesso para sempre.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="xl">
@@ -91,7 +91,7 @@ function Landing() {
                     window.__lovableEvents?.track?.("project.signup_cta_clicked");
                   }}
                 >
-                  Começar grátis <ArrowRight />
+                  Começar agora <ArrowRight />
                 </Link>
               </Button>
               <Button asChild size="xl" variant="outline">

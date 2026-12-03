@@ -1,6 +1,7 @@
+import { BASIC_PRICE_BRL } from "./plans";
 import { LIFETIME_PRICE_ID } from "./purchase";
 
-export const LIFETIME_PRICE_BRL = 29.9;
+export const LIFETIME_PRICE_BRL = BASIC_PRICE_BRL;
 export const LIFETIME_TITLE = "Calcula Pronto · acesso vitalício";
 
 export interface MercadoPagoPaymentLike {
@@ -14,7 +15,7 @@ export interface MercadoPagoPaymentLike {
 
 export type PaymentDecision =
   | {
-      action: "complete" | "refund";
+      action: "complete" | "refund" | "pending";
       transactionId: string;
       userId: string;
       priceId: typeof LIFETIME_PRICE_ID;
@@ -24,8 +25,15 @@ export type PaymentDecision =
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Access is granted only for an approved R$ 29,90 BRL payment tied to a user. */
-export function decidePayment(payment: MercadoPagoPaymentLike): PaymentDecision {
+/**
+ * Access is granted only for an approved R$ 29,90 BRL payment tied to a user.
+ * A payment counts as live only when Mercado Pago says live_mode AND the connected
+ * seller is not a test user (test-user payments can report live_mode=true).
+ */
+export function decidePayment(
+  payment: MercadoPagoPaymentLike,
+  opts: { sellerIsTestUser: boolean },
+): PaymentDecision {
   const id = typeof payment.id === "number" || typeof payment.id === "string" ? String(payment.id) : "";
   const userId = typeof payment.external_reference === "string" ? payment.external_reference : "";
   if (!/^\d+$/.test(id) || !UUID.test(userId)) return { action: "ignore" };
@@ -33,7 +41,7 @@ export function decidePayment(payment: MercadoPagoPaymentLike): PaymentDecision 
     transactionId: `mp_${id}`,
     userId,
     priceId: LIFETIME_PRICE_ID as typeof LIFETIME_PRICE_ID,
-    environment: payment.live_mode === true ? ("live" as const) : ("sandbox" as const),
+    environment: payment.live_mode === true && !opts.sellerIsTestUser ? ("live" as const) : ("sandbox" as const),
   };
   if (payment.status === "refunded" || payment.status === "charged_back") {
     return { action: "refund", ...base };
@@ -44,6 +52,13 @@ export function decidePayment(payment: MercadoPagoPaymentLike): PaymentDecision 
     payment.transaction_amount === LIFETIME_PRICE_BRL
   ) {
     return { action: "complete", ...base };
+  }
+  if (
+    (payment.status === "pending" || payment.status === "in_process" || payment.status === "authorized") &&
+    payment.currency_id === "BRL" &&
+    payment.transaction_amount === LIFETIME_PRICE_BRL
+  ) {
+    return { action: "pending", ...base };
   }
   return { action: "ignore" };
 }

@@ -16,9 +16,9 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Entrar — Calcula Pronto" },
-      { name: "description", content: "Entre ou crie sua conta grátis no Calcula Pronto." },
+      { name: "description", content: "Entre ou crie sua conta no Calcula Pronto." },
       { property: "og:title", content: "Entrar — Calcula Pronto" },
-      { property: "og:description", content: "Entre ou crie sua conta grátis no Calcula Pronto." },
+      { property: "og:description", content: "Entre ou crie sua conta no Calcula Pronto." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -187,7 +187,7 @@ function AuthPage() {
             <>
               <h1 className="font-display text-2xl font-bold">
                 {mode === "entrar" && "Bem-vindo de volta"}
-                {mode === "criar" && "Crie sua conta grátis"}
+                {mode === "criar" && "Crie sua conta"}
                 {mode === "esqueci" && "Esqueceu a senha?"}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
